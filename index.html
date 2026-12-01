@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chem Visual Pro - Học Hóa Học Thông Minh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#f43f5e',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="Khung code/style.css">
+</head>
+<body class="bg-slate-100 dark:bg-[#0e0e11] text-slate-800 dark:text-gray-100 font-sans transition-colors duration-300 flex h-screen overflow-hidden p-2 sm:p-3 gap-2 sm:gap-3">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- Toast / Banner Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- SIDEBAR (AppShell Inset + LineSidebar) -->
+    <aside class="w-64 bg-transparent hidden md:flex flex-col transition-colors duration-300 z-20 shrink-0 select-none">
+        <!-- Logo Header -->
+        <div class="p-4 flex items-center gap-3 cursor-pointer mb-1" onclick="updateSidebarActive(0); goHome()">
+            <div id="chem-logo" class="metallic-paint w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xl shadow-md border border-slate-300/80 dark:border-gray-700 shrink-0">
+                <i class="fa-solid fa-flask text-blue-600 dark:text-blue-400"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Chem <span class="text-blue-600 dark:text-blue-400">Visual Pro</span></h1>
+        </div>
+        
+        <!-- Navigation Lists -->
+        <div class="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2">
+            <nav class="line-sidebar line-sidebar--markers line-sidebar--scale-tick" id="main-line-sidebar">
+                <ul class="line-sidebar__list w-full" id="line-sidebar-list">
+                    <li class="line-sidebar__item" aria-current="true" onclick="updateSidebarActive(0); goHome()">
+                        <span class="line-sidebar__marker" aria-hidden="true"></span>
+                        <span class="line-sidebar__label">
+                            <i class="fa-solid fa-house w-4 text-center"></i> Trang chủ
+                        </span>
+                    </li>
+                    <li class="line-sidebar__item" onclick="updateSidebarActive(1); showBookmarks()">
+                        <span class="line-sidebar__marker" aria-hidden="true"></span>
+                        <span class="line-sidebar__label">
+                            <i class="fa-regular fa-bookmark w-4 text-center"></i> Đã lưu
+                        </span>
+                    </li>
+                    <li class="line-sidebar__item" onclick="updateSidebarActive(2); showHistory()">
+                        <span class="line-sidebar__marker" aria-hidden="true"></span>
+                        <span class="line-sidebar__label">
+                            <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i> Lịch sử học
+                        </span>
+                    </li>
+                    <li class="line-sidebar__item" onclick="updateSidebarActive(3); openLinksModal()">
+                        <span class="line-sidebar__marker" aria-hidden="true"></span>
+                        <span class="line-sidebar__label text-indigo-600 dark:text-indigo-400">
+                            <i class="fa-solid fa-globe w-4 text-center"></i> Web liên kết <i class="fa-solid fa-chevron-right text-[10px] ml-1 opacity-70"></i>
+                        </span>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="pt-5 mt-5 border-t border-slate-200/70 dark:border-gray-800/80">
+                <p class="px-3 text-xs font-semibold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-2">Khóa học của tôi</p>
+                <nav class="line-sidebar line-sidebar--markers line-sidebar--scale-tick" id="course-line-sidebar" style="--accent-color: #10b981;">
+                    <ul class="line-sidebar__list w-full" id="course-sidebar-list">
+                        <li class="line-sidebar__item" onclick="updateCourseActive(0); selectGrade(10)">
+                            <span class="line-sidebar__marker" aria-hidden="true"></span>
+                            <span class="line-sidebar__label">
+                                <i class="fa-solid fa-book w-4 text-center text-emerald-500"></i> Hóa học 10 (KNTT)
+                            </span>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT SHELL (Floating Rounded Card) -->
+    <main class="flex-1 flex flex-col relative bg-white dark:bg-[#16161a] rounded-3xl sm:rounded-[2rem] border border-slate-200/90 dark:border-gray-800/70 shadow-xl overflow-hidden min-w-0">
+        <!-- Header -->
+        <header class="h-16 bg-white/85 dark:bg-[#16161a]/85 backdrop-blur-md border-b border-slate-100 dark:border-gray-800/60 flex items-center justify-between px-4 sm:px-6 z-20 w-full transition-colors duration-300 shrink-0">
+            <!-- Top PillNav -->
+            <div class="flex-1 flex items-center min-w-0 mr-4">
+                <nav id="top-pill-nav" class="pill-nav" data-layout="split" data-items="plain" aria-label="Main">
+                    <div class="pill-nav__bar pill-nav__surface">
+                        <div class="pill-nav__track">
+                            <ul class="pill-nav__list">
+                                <li class="pill-nav__slot">
+                                    <button type="button" class="pill-nav__item nav-tab" aria-current="page" onclick="setActiveTab(this, 'noidung')">
+                                        <span class="pill-nav__fill" aria-hidden="true"></span>
+                                        <span class="pill-nav__face"><i class="fa-solid fa-house"></i> Trang chính</span>
+                                        <span class="pill-nav__face-alt" aria-hidden="true"><i class="fa-solid fa-house"></i> Trang chính</span>
+                                    </button>
+                                </li>
+                                <li class="pill-nav__slot">
+                                    <button type="button" class="pill-nav__item nav-tab" onclick="setActiveTab(this, 'trogiang')">
+                                        <span class="pill-nav__fill" aria-hidden="true"></span>
+                                        <span class="pill-nav__face"><i class="fa-solid fa-user-astronaut"></i> Trợ giảng</span>
+                                        <span class="pill-nav__face-alt" aria-hidden="true"><i class="fa-solid fa-user-astronaut"></i> Trợ giảng</span>
+                                    </button>
+                                </li>
+                                <li class="pill-nav__slot">
+                                    <button type="button" class="pill-nav__item nav-tab" onclick="setActiveTab(this, 'baitap')">
+                                        <span class="pill-nav__fill" aria-hidden="true"></span>
+                                        <span class="pill-nav__face"><i class="fa-solid fa-pencil"></i> Bài tập</span>
+                                        <span class="pill-nav__face-alt" aria-hidden="true"><i class="fa-solid fa-pencil"></i> Bài tập</span>
+                                    </button>
+                                </li>
+                                <li class="pill-nav__slot">
+                                    <button type="button" class="pill-nav__item nav-tab" onclick="setActiveTab(this, 'tailieu')">
+                                        <span class="pill-nav__fill" aria-hidden="true"></span>
+                                        <span class="pill-nav__face"><i class="fa-solid fa-file-pdf"></i> Tài liệu ôn tập</span>
+                                        <span class="pill-nav__face-alt" aria-hidden="true"><i class="fa-solid fa-file-pdf"></i> Tài liệu ôn tập</span>
+                                    </button>
+                                </li>
+                            </ul>
+                            <span class="pill-nav__dot" aria-hidden="true"></span>
+                        </div>
+                        <span class="pill-nav__rim"></span>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Top Right Actions -->
+            <div class="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+                <button id="langToggle" onclick="toggleLang()" class="astryx-tool-btn font-bold text-xs" title="Đổi ngôn ngữ">
+                    VI
+                </button>
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="astryx-tool-btn" title="Đổi giao diện Sáng / Tối">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+                <div class="w-px h-5 bg-slate-200 dark:bg-gray-700 hidden sm:block mx-1"></div>
+                <button onclick="showToast('Chức năng đăng nhập đang bảo trì')" class="hidden sm:block px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                    Đăng nhập
+                </button>
+                <button onclick="showToast('Chức năng đăng ký đang bảo trì')" class="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors shadow-sm">
+                    Đăng ký <span class="hidden sm:inline">miễn phí</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Body Content -->
+        <div id="main-content" class="flex-1 overflow-y-auto overflow-x-hidden relative w-full h-full">
+            <!-- Background Decorative Elements -->
+            <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+                <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-400/10 dark:bg-blue-600/10 blur-3xl"></div>
+                <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-400/10 dark:bg-indigo-600/10 blur-3xl"></div>
+            </div>
+
+            <!-- HOME VIEW -->
+            <div id="view-home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 flex flex-col lg:flex-row items-center gap-10 min-h-full">
+                <!-- Left: Text & Grade Selector -->
+                <div class="w-full lg:w-1/2 flex flex-col justify-center">
+                    <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight leading-tight mb-6 text-slate-900 dark:text-white">
+                        Thấu hiểu bản chất, <br>
+                        <span class="gradient-text" style="line-height: 1.35; display: inline-block; padding-top: 6px;">tiến bộ từng ngày.</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-gray-300 mb-8 leading-relaxed max-w-xl">
+                        Nền tảng học tập tương tác với AI Gia Sư thông minh. Trải nghiệm học Hóa học trực quan với mô phỏng 3D, bám sát chương trình GDPT 2018 (Kết nối tri thức với cuộc sống).
+                    </p>
+                    
+                    <div class="mb-4">
+                        <h3 class="text-xs font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-3.5">Bạn muốn vào học nội dung lớp mấy?</h3>
+                        <div class="astryx-toggle-group grade-toggle-group gap-2">
+                            <button onclick="selectGrade(6)" class="grade-toggle-btn">6</button>
+                            <button onclick="selectGrade(7)" class="grade-toggle-btn">7</button>
+                            <button onclick="selectGrade(8)" class="grade-toggle-btn">8</button>
+                            <button onclick="selectGrade(9)" class="grade-toggle-btn">9</button>
+                            <button onclick="selectGrade(10)" class="grade-toggle-btn active" title="Đã có nội dung Hóa 10">10</button>
+                            <button onclick="selectGrade(11)" class="grade-toggle-btn">11</button>
+                            <button onclick="selectGrade(12)" class="grade-toggle-btn">12</button>
+                        </div>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 mt-3.5 font-medium"><i class="fa-solid fa-sparkles mr-1"></i> Mẹo: Hãy chọn Lớp 10 để xem nội dung Hóa học chi tiết.</p>
+                    </div>
+                </div>
+
+                <!-- Right: 3D Depth Carousel Showcase -->
+                <div class="w-full lg:w-1/2 relative h-[420px] sm:h-[460px] flex items-center justify-center">
+                    <div id="chem-depth-carousel" class="w-full h-full"></div>
+                </div>
+            </div>
+
+            <!-- GRADE CONTENT VIEW (Hidden by default) -->
+            <div id="view-grade-content" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="flex items-center gap-4 mb-8">
+                    <button onclick="goHome()" class="w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-slate-200 dark:border-gray-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fa-solid fa-arrow-left text-slate-600 dark:text-gray-300"></i>
+                    </button>
+                    <div>
+                        <h2 id="grade-title" class="text-2xl font-bold text-slate-900 dark:text-white">Hóa học 10</h2>
+                        <p id="grade-subtitle" class="text-sm text-slate-500 dark:text-gray-400">Kết nối tri thức với cuộc sống</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="chapters-container">
+                    <!-- Chapters will be injected here via JS -->
+                </div>
+            </div>
+
+            <!-- LESSON VIEW (Hidden by default) -->
+            <div id="view-lesson" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-col h-full">
+                <div class="flex items-center gap-4 mb-6 shrink-0 w-full">
+                    <button onclick="backToGrade()" class="w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-slate-200 dark:border-gray-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fa-solid fa-arrow-left text-slate-600 dark:text-gray-300"></i>
+                    </button>
+                    <div>
+                        <h2 id="lesson-title" class="text-2xl font-bold text-slate-900 dark:text-white">Tên bài học</h2>
+                        <p id="lesson-subtitle" class="text-sm text-slate-500 dark:text-gray-400">Chương ...</p>
+                    </div>
+                    <button id="btn-toggle-bookmark" onclick="toggleBookmark()" class="ml-auto w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-slate-200 dark:border-gray-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors text-slate-400 hover:text-blue-500 group" title="Lưu bài học này">
+                        <i id="icon-bookmark" class="fa-regular fa-bookmark text-lg group-hover:scale-110 transition-transform"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1 bg-white dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-700 overflow-hidden flex flex-col mb-8">
+                    <div id="tab-noidung" class="lesson-tab-content flex-1 overflow-y-auto p-6 text-slate-700 dark:text-gray-300">
+                        <div id="character-guide" class="hidden mb-6 transition-all duration-500"></div>
+                        <div id="lesson-content-body"></div>
+                    </div>
+                    <div id="tab-trogiang" class="lesson-tab-content hidden flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-gray-900/50">
+                        <div class="max-w-3xl mx-auto text-center">
+                            <h3 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Chọn Bạn Đồng Hành</h3>
+                            <p class="text-slate-600 dark:text-gray-400 mb-8">Hãy chọn một nhân vật AI để đồng hành và hướng dẫn bạn trong suốt các bài học Hóa học nhé!</p>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <button onclick="selectCharacter('dino', this)" class="char-btn flex flex-col items-center p-6 bg-white dark:bg-gray-800 border-2 border-slate-200 dark:border-gray-700 rounded-2xl hover:border-green-500 hover:shadow-lg transition-all group">
+                                    <div class="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-dragon text-3xl text-green-500"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700 dark:text-gray-200">Khủng long Dino</span>
+                                </button>
+                                
+                                <button onclick="selectCharacter('student', this)" class="char-btn flex flex-col items-center p-6 bg-white dark:bg-gray-800 border-2 border-slate-200 dark:border-gray-700 rounded-2xl hover:border-blue-500 hover:shadow-lg transition-all group">
+                                    <div class="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-user-graduate text-3xl text-blue-500"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700 dark:text-gray-200">Bạn Học Sinh</span>
+                                </button>
+                                
+                                <button onclick="selectCharacter('robot', this)" class="char-btn flex flex-col items-center p-6 bg-white dark:bg-gray-800 border-2 border-slate-200 dark:border-gray-700 rounded-2xl hover:border-purple-500 hover:shadow-lg transition-all group">
+                                    <div class="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-robot text-3xl text-purple-500"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700 dark:text-gray-200">Robot AI</span>
+                                </button>
+                                
+                                <button onclick="selectCharacter('beaker', this)" class="char-btn flex flex-col items-center p-6 bg-white dark:bg-gray-800 border-2 border-slate-200 dark:border-gray-700 rounded-2xl hover:border-rose-500 hover:shadow-lg transition-all group">
+                                    <div class="w-16 h-16 rounded-full bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-flask text-3xl text-rose-500"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-700 dark:text-gray-200">Cốc Hóa Chất</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tab-baitap" class="lesson-tab-content hidden flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-gray-900/50"></div>
+                    <div id="tab-tailieu" class="lesson-tab-content hidden flex-1 p-6 flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-file-pdf text-6xl text-red-400 mb-4"></i>
+                        <h3 class="text-xl font-bold text-slate-700 dark:text-gray-300 mb-2">Tài liệu ôn tập PDF</h3>
+                        <button onclick="showToast('Hệ thống đang trích xuất và chuẩn bị file PDF cho bài học này... Vui lòng chờ!', 'info')" class="px-4 py-2 mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-sm">
+                            <i class="fa-solid fa-download mr-2"></i> Tải xuống tài liệu (.pdf)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT COMING SOON VIEW -->
+            <div id="view-comingsoon" class="hidden max-w-4xl mx-auto px-4 py-20 text-center flex-col items-center justify-center h-full">
+                <img src="https://placehold.co/400x300/e2e8f0/64748b?text=Coming+Soon" alt="Coming Soon" class="w-64 mb-8 rounded-2xl shadow-sm mx-auto dark:opacity-80">
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-3">Nội dung đang được cập nhật</h2>
+                <p class="text-slate-600 dark:text-gray-400 mb-8 max-w-md mx-auto">Chúng tôi đang biên soạn nội dung cho lớp học này. Trong lúc chờ đợi, bạn có thể tham khảo trước chương trình Hóa học lớp 10.</p>
+                <button onclick="selectGrade(10)" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors shadow-md">
+                    Xem thử Hóa học 10
+                </button>
+            </div>
+
+            <!-- BOOKMARKS VIEW -->
+            <div id="view-bookmarks" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-col h-full w-full">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-bookmark text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Bài học đã lưu</h2>
+                        <p class="text-sm text-slate-500 dark:text-gray-400">Danh sách các bài học bạn đã đánh dấu để xem lại.</p>
+                    </div>
+                </div>
+                <div id="bookmarks-container" class="w-full">
+                    <!-- Bookmarks will be injected here -->
+                </div>
+            </div>
+            
+            <!-- HISTORY VIEW -->
+            <div id="view-history" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-col h-full w-full">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Lịch sử học tập</h2>
+                        <p class="text-sm text-slate-500 dark:text-gray-400">Các bài học gần đây nhất bạn đã truy cập.</p>
+                    </div>
+                </div>
+                <div id="history-container" class="w-full">
+                    <!-- History items will be injected here -->
+                </div>
+            </div>
+
+            <!-- CHATBOT WIDGET -->
+            <div id="chatbot-widget" class="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+                <div id="chatbot-window" class="hidden w-80 sm:w-96 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-gray-700 mb-4 overflow-hidden flex-col h-[28rem] transition-all transform origin-bottom-right">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 flex items-center justify-between text-white">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm">Gia sư AI Tự Học</h4>
+                                <p class="text-[10px] text-blue-100 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-400"></span> Trực tuyến • Bộ nhớ đám mây</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleChatbot()" class="text-white/70 hover:text-white transition-colors">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                    <div id="chatbot-messages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-slate-50 dark:bg-gray-900/50">
+                        <div class="flex gap-2">
+                            <div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 text-xs mt-1 shadow-sm">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 p-3 rounded-2xl rounded-tl-none text-sm text-slate-700 dark:text-gray-300 shadow-sm max-w-[85%]">
+                                Chào bạn! Mình là Gia sư AI của <strong>Chem Visual Pro</strong>. Bạn có thể hỏi về <em>Acid, Base, Bán kính, Oxit, Octet</em> hoặc huấn luyện thêm kiến thức mới bằng cú pháp: <br><code class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Dạy AI: [Từ khóa] = [Giải thích]</code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white dark:bg-gray-800 border-t border-slate-200 dark:border-gray-700">
+                        <div class="relative flex items-center">
+                            <input type="text" id="chat-input" placeholder="Hỏi bài hoặc gõ 'Dạy AI: ...'" class="w-full bg-slate-100 dark:bg-gray-700 border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-gray-800 focus:ring-0 rounded-xl py-2.5 pl-4 pr-10 text-sm dark:text-white transition-all" onkeypress="handleChatKeyPress(event)">
+                            <button onclick="sendChatMessage()" class="absolute right-2 w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="toggleChatbot()" class="w-14 h-14 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full text-white shadow-[0_4px_20px_rgba(37,99,235,0.4)] hover:scale-110 transition-transform flex items-center justify-center text-2xl relative z-10 group">
+                    <i class="fa-solid fa-message group-hover:scale-110 transition-transform"></i>
+                    <span class="absolute top-0 right-0 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full animate-pulse"></span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Astryx Bottom Sheet Switcher (Web Liên Kết) -->
+    <div id="astryx-bs-overlay" class="astryx-bottom-sheet-overlay" onclick="closeLinksModal()"></div>
+    <div id="astryx-bs-container" class="astryx-bottom-sheet-container">
+        <div class="astryx-bottom-sheet-handle-wrap" id="astryx-bs-drag-handle">
+            <div class="astryx-bottom-sheet-handle"></div>
+        </div>
+        <div class="astryx-bottom-sheet-content">
+            <div class="astryx-bs-header">
+                <h3 class="astryx-bs-title">Nền Tảng Học Tập Mở Rộng</h3>
+                <button class="astryx-bs-close-btn" onclick="closeLinksModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <a href="https://finalupdate-lv1-stem-tdta-10tn3-hoaho.netlify.app/" target="_blank" class="astryx-bs-item" onclick="closeLinksModal()">
+                <div class="astryx-bs-icon">
+                    <i class="fa-solid fa-cube"></i>
+                </div>
+                <div class="astryx-bs-item-text">
+                    <span class="astryx-bs-item-title">STEM Hóa Học 45 Thẻ Nguyên Tố</span>
+                    <span class="astryx-bs-item-desc">Mô phỏng 3D & Thẻ học tập tương tác thực tế ảo.</span>
+                </div>
+                <div class="astryx-bs-arrow">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </a>
+
+            <a href="#" class="astryx-bs-item" onclick="showToast('Phòng thí nghiệm ảo đang bảo trì', 'warning'); closeLinksModal(); return false;">
+                <div class="astryx-bs-icon" style="color: #ec4899; background: rgba(236, 72, 153, 0.1);">
+                    <i class="fa-solid fa-flask-vial"></i>
+                </div>
+                <div class="astryx-bs-item-text">
+                    <span class="astryx-bs-item-title">VLABs Hóa Học</span>
+                    <span class="astryx-bs-item-desc">Phòng thí nghiệm ảo và pha chế hóa chất an toàn.</span>
+                </div>
+                <div class="astryx-bs-arrow">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script src="ND CẬP NHẬT/danh_muc_cac_lop.js"></script>
+    <script src="ND CẬP NHẬT/noi_dung_chi_tiet.js"></script>
+    <script src="Khung code/app.js"></script>
+</body>
+</html>
